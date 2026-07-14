@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>반도체 설비효율분석 — 강의자료</title>
+<style>
+  :root {
+    --navy:#1F4E79; --blue:#2E75B6; --light:#5B9BD5; --pale:#DEEBF7; --pale2:#F2F7FC;
+    --ink:#222A35; --gray:#5B6B7C; --amber:#8A6D00; --amberpale:#FFF4D6; --border:#BDD7EE;
+    --green:#2E8B57; --red:#C0504D;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif; color:var(--ink); line-height:1.75; background:#F5F8FB; }
+  .hero { background:linear-gradient(135deg,#1F4E79 0%,#2E75B6 100%); color:#fff; padding:72px 24px 64px; }
+  .hero .inner { max-width:980px; margin:0 auto; }
+  .hero .kicker { color:#CADCFC; font-weight:700; letter-spacing:.18em; font-size:.85rem; }
+  .hero h1 { font-size:2.6rem; margin:.35em 0 .2em; }
+  .hero .sub { color:#DCE9F8; font-size:1.05rem; }
+  .hero .meta { margin-top:22px; font-size:.85rem; color:#B9CEE8; }
+  main { max-width:980px; margin:0 auto; padding:36px 24px 80px; }
+  nav.toc { background:#fff; border:1px solid var(--border); border-radius:12px; padding:22px 26px; margin:-46px 0 40px; box-shadow:0 6px 22px rgba(31,78,121,.10); }
+  nav.toc h2 { font-size:1rem; color:var(--navy); margin-bottom:10px; }
+  nav.toc ol { padding-left:1.3em; columns:2; column-gap:36px; }
+  nav.toc a { color:var(--blue); text-decoration:none; }
+  nav.toc a:hover { text-decoration:underline; }
+  section { background:#fff; border:1px solid #E3ECF5; border-radius:12px; padding:34px 38px; margin-bottom:28px; }
+  h2.sec { color:var(--navy); font-size:1.55rem; border-bottom:3px solid var(--navy); padding-bottom:.35em; margin-bottom:.9em; }
+  h3 { color:var(--blue); font-size:1.15rem; margin:1.5em 0 .6em; }
+  p { margin-bottom:.9em; }
+  ul { margin:0 0 1em 1.3em; }
+  li { margin-bottom:.4em; }
+  table { width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:.93rem; }
+  th { background:var(--navy); color:#fff; padding:9px 10px; border:1px solid var(--border); }
+  td { padding:8px 10px; border:1px solid var(--border); text-align:center; }
+  td:first-child { text-align:left; font-weight:700; }
+  tr:nth-child(even) td { background:var(--pale2); }
+  .formula { background:var(--pale); border:1px solid #9DC3E6; border-radius:10px; text-align:center;
+             font-weight:800; color:var(--navy); font-size:1.08rem; padding:14px 16px; margin:16px 0; }
+  .callout { border-radius:10px; padding:14px 18px; margin:16px 0; font-size:.95rem; }
+  .callout.blue { background:var(--pale); border:1px solid #9DC3E6; }
+  .callout.amber { background:var(--amberpale); border:1px solid #E3C96B; }
+  .callout b.tag { margin-right:.5em; }
+  .callout.blue b.tag { color:var(--navy); }
+  .callout.amber b.tag { color:var(--amber); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin:14px 0 20px; }
+  .card { background:var(--pale2); border:1px solid #C9DCEF; border-radius:10px; padding:16px 18px; }
+  .card .badge { display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px;
+                 border-radius:50%; color:#fff; font-weight:800; margin-bottom:8px; }
+  .card h4 { color:var(--navy); font-size:1rem; margin-bottom:.35em; }
+  .card p { font-size:.88rem; color:var(--gray); margin:0; }
+  .stat { text-align:center; }
+  .stat .num { font-size:1.9rem; font-weight:800; color:var(--navy); }
+  .bar-chart { margin:16px 0 22px; }
+  .bar-row { display:flex; align-items:center; margin-bottom:8px; font-size:.9rem; }
+  .bar-label { width:120px; flex:none; text-align:right; padding-right:10px; color:var(--ink); }
+  .bar-track { flex:1; }
+  .bar { height:22px; border-radius:4px; background:var(--blue); color:#fff; font-size:.8rem;
+         display:flex; align-items:center; padding-left:8px; min-width:34px; }
+  .steps { counter-reset:step; margin:14px 0 20px; }
+  .step { display:flex; gap:14px; margin-bottom:12px; }
+  .step .n { flex:none; width:34px; height:34px; border-radius:50%; background:var(--navy); color:#fff;
+             display:flex; align-items:center; justify-content:center; font-weight:800; }
+  .step .t b { color:var(--navy); }
+  footer { text-align:center; color:var(--gray); font-size:.82rem; padding:26px 16px 44px; }
+  @media print { body{background:#fff} section{border:none; padding:0 0 24px} .hero{padding:40px 24px} }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="inner">
+    <div class="kicker">기술 교육 시리즈 | 제조 · 인프라 기술</div>
+    <h1>반도체 설비효율분석</h1>
+    <div class="sub">Semiconductor Equipment Efficiency Analysis — SEMI E10 · E79 표준 기반 OEE 분석: 핵심 개념 · 지표 체계 · 계산 예제 · 개선 방법론</div>
+    <div class="meta">사내 교육용 강의자료 · 2026. 07 · 수치 예제는 교육 목적의 가상 데이터</div>
+  </div>
+</div>
+
+<main>
+<nav class="toc">
+  <h2>목차</h2>
+  <ol>
+    <li><a href="#s1">개요 및 배경</a></li>
+    <li><a href="#s2">핵심 지표 체계</a></li>
+    <li><a href="#s3">손실(Loss) 분석</a></li>
+    <li><a href="#s4">계산 예제</a></li>
+    <li><a href="#s5">개선 방법론</a></li>
+    <li><a href="#s6">실행 로드맵 및 요약</a></li>
+  </ol>
+</nav>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <h2 class="sec">1. 개요 및 배경</h2>
+  <h3>1.1 설비효율분석의 필요성</h3>
+  <p>반도체 제조는 대표적인 자본집약 산업이다. 첨단 Fab 건설비의 약 70~80%(개략치)를 장비 투자가 차지하며, 제조원가에서도 장비 감가상각비의 비중이 가장 크다. 장비가 정지하더라도 상각비는 그대로 발생하기 때문에 설비의 효율적 운영이 곧 원가 경쟁력으로 직결된다.</p>
+  <div class="cards">
+    <div class="card stat"><div class="num">약 70~80%</div><p>첨단 Fab 건설비 중 장비 투자 비중 (개략치)</p></div>
+    <div class="card stat"><div class="num">수십조 원</div><p>최첨단 로직/메모리 Fab 1개 라인 투자 규모 (개략치)</p></div>
+    <div class="card stat"><div class="num">24 × 365</div><p>감가상각비 회수를 위한 연중무휴 가동 전제</p></div>
+  </div>
+  <ul>
+    <li>동일한 장비 대수로 산출량(Output)을 늘리는 유일한 방법이 곧 설비효율 개선이다.</li>
+    <li>EUV 노광기 등 고가 병목 장비는 대당 수천억 원 수준 — 효율 1%p 개선의 재무적 가치가 매우 크다.</li>
+  </ul>
+  <div class="callout blue"><b class="tag">핵심</b>가동률·OEE가 낮은 상태에서의 증설은 손실 구조까지 복제하는 투자다. 효율 개선(무증설 CAPA 확보)이 항상 증설 검토에 선행되어야 한다.</div>
+
+  <h3>1.2 설비효율분석의 정의</h3>
+  <p><b>설비효율분석</b>이란 설비의 시간·성능·품질 손실을 표준화된 지표(가동률, OEE 등)로 정량화하고, 손실의 원인을 규명하여 개선 우선순위를 도출하는 체계적 분석 활동이다. 활동은 <b>측정(Measure) → 분석(Analyze) → 개선(Improve)</b>의 사이클로 수행된다.</p>
+  <table>
+    <tr><th>단계</th><th>주요 활동</th><th>산출물</th></tr>
+    <tr><td>측정</td><td>장비 상태 데이터 수집(MES·장비 로그), SEMI E10 기준 상태 분류, 지표 산출</td><td>가동률, OEE, MTBF/MTTR</td></tr>
+    <tr><td>분석</td><td>손실 트리·파레토 분석, 병목 식별, 근본원인 분석(RCA)</td><td>개선 우선순위, 원인 규명</td></tr>
+    <tr><td>개선</td><td>보전 전략 최적화, 레시피·스케줄링 개선, 효과 검증·표준화</td><td>OEE 개선, 표준 개정</td></tr>
+  </table>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <h2 class="sec">2. 핵심 지표 체계</h2>
+  <h3>2.1 SEMI E10 — 장비 상태의 표준 분류</h3>
+  <p>SEMI E10은 반도체 장비의 신뢰성(Reliability)·가용성(Availability)·보전성(Maintainability), 즉 <b>RAM</b> 성능을 정의·측정하는 국제 표준이다. 핵심은 전체 시간(Total Time)을 상호배타적이고 누락 없는(MECE) <b>6개의 장비 상태</b>로 분류하는 것으로, 장비사·소자업체·팹 간에 동일한 기준으로 지표를 비교할 수 있게 한다.</p>
+  <table>
+    <tr><th>상태</th><th>명칭</th><th>정의</th><th>대표 예</th></tr>
+    <tr><td>PR</td><td>생산 (Productive)</td><td>실제 wafer를 처리 중인 시간</td><td>정상 생산 런</td></tr>
+    <tr><td>SB</td><td>대기 (Standby)</td><td>가동 가능하나 물량·오퍼레이터를 대기</td><td>WIP 부족 대기</td></tr>
+    <tr><td>EN</td><td>엔지니어링 (Engineering)</td><td>공정 실험·평가 등 기술 목적 사용</td><td>신공정 평가 런</td></tr>
+    <tr><td>SD</td><td>계획 정지 (Scheduled Downtime)</td><td>계획된 정지</td><td>PM, 소모품 교체</td></tr>
+    <tr><td>UD</td><td>비계획 정지 (Unscheduled Downtime)</td><td>돌발 고장 등 계획되지 않은 정지</td><td>고장 수리, 인터락</td></tr>
+    <tr><td>NS</td><td>비운영 (Non-Scheduled)</td><td>운영 계획 외 시간</td><td>미설치, 휴무</td></tr>
+  </table>
+  <p>시간 계층 구조는 <b>총 시간 → 운영 시간(NS 제외) → 가동 가능 시간(SD·UD 제외) → 생산 시간(EN·SB 제외)</b>으로 좁아지며, 각 단계의 감소분이 곧 개선 대상 손실이다. 아래로 내려갈수록 '진짜 돈을 버는 시간'만 남는다.</p>
+
+  <h3>2.2 Availability(가용률)와 Utilization(가동률)의 구분</h3>
+  <div class="formula">Availability = Uptime ÷ Operations Time &nbsp;&nbsp;·&nbsp;&nbsp; Utilization = Productive Time ÷ Total Time</div>
+  <table>
+    <tr><th>구분</th><th>Availability (가용률)</th><th>Utilization (가동률/이용률)</th></tr>
+    <tr><td>질문</td><td>장비가 '돌 수 있는' 상태였는가?</td><td>장비를 '실제로 생산에' 사용했는가?</td></tr>
+    <tr><td>분자</td><td>Uptime (고장·PM 제외 시간)</td><td>Productive Time (실제 생산 시간)</td></tr>
+    <tr><td>책임 주체</td><td>장비·보전 부서의 성적표</td><td>생산 계획·물류 포함 종합 성적표</td></tr>
+    <tr><td>낮을 때 원인</td><td>고장 다발, 과도한 PM, 부품 수급</td><td>물량 부족, WIP 불균형, 인력</td></tr>
+  </table>
+  <div class="callout amber"><b class="tag">주의</b>Availability는 높은데 Utilization이 낮다면 장비 문제가 아니라 스케줄링·물류 문제다. 두 지표를 구분해야 개선의 방향이 보인다.</div>
+
+  <h3>2.3 신뢰성·보전성 지표 — MTBF와 MTTR</h3>
+  <div class="formula">MTBF = 가동 시간 합계 ÷ 고장 횟수 &nbsp;&nbsp;·&nbsp;&nbsp; MTTR = 총 수리 시간 ÷ 고장 횟수</div>
+  <ul>
+    <li><b>MTBF</b> (Mean Time Between Failures): 평균 고장 간격. 클수록 신뢰성↑ — 설계 품질, 부품 수명, 예방보전 수준을 반영.</li>
+    <li><b>MTTR</b> (Mean Time To Repair): 평균 수리 시간. 작을수록 보전성↑ — 진단 속도, 부품 재고, 정비 숙련도를 반영.</li>
+    <li><b>MTBA</b> (Mean Time Between Assists): 간단 조치로 복구되는 어시스트 간 평균 시간 — 만성 미세 정지 관리 지표.</li>
+  </ul>
+  <div class="formula">고유 가용률 (Intrinsic Availability) ≈ MTBF ÷ (MTBF + MTTR)</div>
+  <p>고유 가용률은 고장에 의한 손실만 반영한 지표로, PM·대기를 포함한 운영 가용률과 구분해 사용한다.</p>
+
+  <h3>2.4 OEE — 설비종합효율 (SEMI E79)</h3>
+  <p>OEE(Overall Equipment Effectiveness)는 시간·성능·품질 손실을 하나의 숫자로 통합한 대표 지표다. <b>SEMI E79</b>는 OEE의 시간 요소를 SEMI E10 상태 분류와 정합되도록 정의한 반도체 산업 표준이다.</p>
+  <div class="formula">OEE = Availability (시간가동률) × Performance (성능가동률) × Quality (양품률)</div>
+  <div class="cards">
+    <div class="card"><span class="badge" style="background:var(--navy)">A</span><h4>Availability · 시간가동률</h4><p>계획된 생산 시간 중 실제 가동한 시간의 비율. 고장, PM, 셋업/레시피 전환, 자재 대기로 감소.</p></div>
+    <div class="card"><span class="badge" style="background:var(--blue)">P</span><h4>Performance · 성능가동률</h4><p>가동 중 이론 속도 대비 실제 처리 속도의 비율. 속도 저하, 미세 정지(Assist), 공회전으로 감소.</p></div>
+    <div class="card"><span class="badge" style="background:var(--light)">Q</span><h4>Quality · 양품률</h4><p>투입 대비 양품의 비율(재작업 제외). 불량, 재작업, 초기 셋업 손실로 감소.</p></div>
+  </div>
+  <p><b>OEE는 곱셈이다.</b> A, P, Q가 각각 90%여도 OEE는 0.9 × 0.9 × 0.9 = <b>72.9%</b>에 불과하다. 각 요소가 조금씩 나빠도 곱해지면 크게 나빠지므로 부분 최적화의 착시를 방지하고, 부서별로 흩어진 책임(보전=A, 생산기술=P, 품질=Q)을 하나의 지표로 통합한다.</p>
+  <div class="callout amber"><b class="tag">참고</b>세계 수준(World Class) OEE로 통상 85% 내외가 회자되지만, 반도체 Fab은 레시피 전환·PM·엔지니어링 런이 많아 단순 조립산업 벤치마크와의 직접 비교는 부적절하다. 자사 기준선 대비 추세 관리가 실무적으로 더 유효하다.</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <h2 class="sec">3. 손실(Loss) 분석</h2>
+  <h3>3.1 설비 6대 로스와 OEE 매핑</h3>
+  <table>
+    <tr><th>OEE 요소</th><th>로스</th><th>내용</th><th>반도체 Fab에서의 예</th></tr>
+    <tr><td>A (시간)</td><td>① 고장 정지</td><td>돌발 고장에 의한 정지</td><td>RF 매칭 불량, 로봇 암 에러, 진공 리크</td></tr>
+    <tr><td>A (시간)</td><td>② 준비·조정 (Setup)</td><td>품종 교체·조정에 의한 정지</td><td>레시피 전환, 더미 런, 챔버 시즈닝</td></tr>
+    <tr><td>P (성능)</td><td>③ 공전·순간정지</td><td>짧은 멈춤·어시스트</td><td>웨이퍼 이송 대기, 얼라인 재시도</td></tr>
+    <tr><td>P (성능)</td><td>④ 속도 저하</td><td>이론 속도 미달 운전</td><td>보수적 레시피, 파라미터 열화로 감속</td></tr>
+    <tr><td>Q (품질)</td><td>⑤ 불량·재작업</td><td>공정 불량, Rework</td><td>파티클 오염, 오버레이 불량, 재세정</td></tr>
+    <tr><td>Q (품질)</td><td>⑥ 초기 수율 저하</td><td>가동 초기 안정화 손실</td><td>PM 직후 첫 랏 품질 불안정, 셋업 웨이퍼</td></tr>
+  </table>
+  <div class="callout blue"><b class="tag">핵심</b>①②는 Availability, ③④는 Performance, ⑤⑥은 Quality를 깎는다 — 손실을 지표에 매핑해야 '어디를 고칠지'가 보인다.</div>
+
+  <h3>3.2 반도체 Fab 특유의 손실 요인</h3>
+  <div class="cards">
+    <div class="card"><h4>레시피 전환 · 챔버 시즈닝</h4><p>다품종 라인에서 품종 전환 시 더미 웨이퍼 런, 챔버 안정화 시간이 필수 — 필요악이지만 최소화 대상.</p></div>
+    <div class="card"><h4>PM(예방보전)의 비중</h4><p>플라즈마·증착 장비는 파티클 관리를 위한 주기적 클리닝 필수 — PM 주기 최적화가 A의 핵심 레버.</p></div>
+    <div class="card"><h4>엔지니어링 런</h4><p>신공정 개발·평가용 가동은 생산이 아니지만 필요 — E10은 별도 상태(EN)로 분리해 지표 왜곡 방지.</p></div>
+    <div class="card"><h4>클러스터 장비의 모듈 편차</h4><p>멀티 챔버 장비는 일부 챔버만 다운되어도 전체 처리량 저하 — 챔버 단위 효율 관리 필요.</p></div>
+    <div class="card"><h4>보전 후 재검증 (Qual)</h4><p>PM 후 파티클·막질 검증 통과까지 생산 투입 불가 — 다운타임에 검증 시간까지 포함해 관리.</p></div>
+    <div class="card"><h4>대기(WIP) 불균형</h4><p>선행 공정 산포·병목 이동으로 인한 물량 대기 — 장비 문제가 아닌 라인 운영 문제로 구분.</p></div>
+  </div>
+
+  <h3>3.3 손실 데이터의 원천</h3>
+  <table>
+    <tr><th>데이터 소스</th><th>수집 내용</th><th>활용 지표</th><th>유의점</th></tr>
+    <tr><td>MES</td><td>랏 트래킹, 장비 상태 코드, 실적</td><td>Utilization, 산출량, Cycle Time</td><td>상태 코드 입력 규칙 표준화</td></tr>
+    <tr><td>장비 로그 (SECS/GEM·EDA)</td><td>이벤트, 알람, 파라미터 트레이스</td><td>MTBF/MTTR, 미세 정지</td><td>이벤트-상태 매핑 로직 관리</td></tr>
+    <tr><td>FDC</td><td>센서 기반 이상 감지 데이터</td><td>고장 예지, 품질 손실 차단</td><td>허위 경보(False Alarm) 관리</td></tr>
+    <tr><td>CMMS (보전관리)</td><td>PM 계획·실적, 수리 이력, 부품</td><td>MTTR 분해, PM 준수율</td><td>수기 입력 품질 관리</td></tr>
+    <tr><td>YMS (수율관리)</td><td>결함·수율, 장비별 품질 이력</td><td>Quality(Q), 장비 기인 불량</td><td>장비-수율 인과 규명</td></tr>
+  </table>
+  <div class="callout amber"><b class="tag">주의</b>상태 코드를 사람이 수기로 변경하는 체계에서는 '대기'와 '고장'이 뒤섞인다. SEMI E10 기반 자동 상태 판정이 신뢰할 수 있는 OEE의 출발점이다.</div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <h2 class="sec">4. 계산 예제</h2>
+
+  <h3>4.1 예제 1 — 식각 장비의 주간 OEE 계산</h3>
+  <p><b style="color:var(--navy)">[문제]</b> 어느 식각 장비의 1주(168시간) 운영 실적이 다음과 같다(가상의 예시 데이터). A, P, Q와 OEE를 계산하라.</p>
+  <ul>
+    <li>운영 계획: 주 168시간 전체를 생산에 계획 (비운영 시간 없음)</li>
+    <li>계획 정지(PM·소모품 교체) 10시간 / 비계획 정지(고장 수리) 6시간</li>
+    <li>셋업·레시피 전환 8시간 / 물량 대기(Standby) 12시간</li>
+    <li>이론 처리 능력 60 wafer/시간, 실제 처리량 6,930 wafer</li>
+    <li>처리한 6,930매 중 재작업·폐기 105매 발생</li>
+  </ul>
+  <p><b style="color:var(--navy)">[풀이]</b> 본 예제는 계획 생산 시간(168h)을 분모로 하고, 대기를 포함한 모든 시간 손실을 A에 반영하는 기준으로 계산한다.</p>
+  <table>
+    <tr><th>단계</th><th>계산</th><th>결과</th></tr>
+    <tr><td>실가동 시간</td><td>168 − 10 (PM) − 6 (고장) − 8 (셋업) − 12 (대기)</td><td><b>132 h</b></td></tr>
+    <tr><td>Availability</td><td>132 ÷ 168</td><td><b>78.6%</b></td></tr>
+    <tr><td>이론 생산 가능량</td><td>132 h × 60 wafer/h</td><td>7,920매</td></tr>
+    <tr><td>Performance</td><td>6,930 ÷ 7,920</td><td><b>87.5%</b></td></tr>
+    <tr><td>양품 수</td><td>6,930 − 105</td><td>6,825매</td></tr>
+    <tr><td>Quality</td><td>6,825 ÷ 6,930</td><td><b>98.5%</b></td></tr>
+    <tr><td>OEE</td><td>0.786 × 0.875 × 0.985</td><td><b>약 67.7%</b></td></tr>
+  </table>
+  <div class="callout blue"><b class="tag">해석</b>OEE 67.7%의 최대 병목은 A(78.6%)이며, 그중에서도 대기 12h와 PM 10h가 가장 크다. 개선 활동을 '수리 속도'가 아니라 '물량 스케줄링과 PM 최적화'에 집중해야 함을 숫자가 보여준다. OEE 총점만 보면 이 방향성을 놓친다.</div>
+
+  <h3>4.2 예제 2 — MTBF · MTTR · 고유 가용률</h3>
+  <p><b style="color:var(--navy)">[문제]</b> 어느 장비의 월(720시간) 실적: 고장 4회, 각 수리 시간 3h·5h·2h·6h(합계 16h), 고장 외 정지(PM 등) 30h. MTBF, MTTR, 고유 가용률을 계산하라(가상의 예시 데이터).</p>
+  <table>
+    <tr><th>지표</th><th>계산</th><th>결과</th></tr>
+    <tr><td>가동 시간</td><td>720 − 16 (수리) − 30 (PM 등)</td><td>674 h</td></tr>
+    <tr><td>MTBF</td><td>674 ÷ 4회</td><td><b>168.5 h/회</b></td></tr>
+    <tr><td>MTTR</td><td>16 ÷ 4회</td><td><b>4.0 h/회</b></td></tr>
+    <tr><td>고유 가용률</td><td>168.5 ÷ (168.5 + 4.0)</td><td><b>약 97.7%</b></td></tr>
+  </table>
+  <p>개선 시나리오 비교: MTTR 절반(2.0h)과 MTBF 두 배(337h)는 모두 고유 가용률을 약 <b>98.8%</b>(+1.1%p)로 올리는 등가의 레버다. 두 가지를 동시에 달성하면 약 <b>99.4%</b>(+1.7%p). 비용 대비 효과가 큰 쪽을 선택하면 된다.</p>
+
+  <h3>4.3 예제 3 — 손실 파레토 분석과 개선 우선순위</h3>
+  <p><b style="color:var(--navy)">[문제]</b> 어느 장비의 월간(720h) 손실 내역이 다음과 같다(가상의 예시 데이터, 손실 합계 266h). 개선 우선순위를 도출하라.</p>
+  <div class="bar-chart">
+    <div class="bar-row"><div class="bar-label">물량 대기</div><div class="bar-track"><div class="bar" style="width:100%">65h · 24%</div></div></div>
+    <div class="bar-row"><div class="bar-label">PM</div><div class="bar-track"><div class="bar" style="width:89%">58h · 22%</div></div></div>
+    <div class="bar-row"><div class="bar-label">성능 저하</div><div class="bar-track"><div class="bar" style="width:77%">50h · 19%</div></div></div>
+    <div class="bar-row"><div class="bar-label">셋업·전환</div><div class="bar-track"><div class="bar" style="width:66%">43h · 16%</div></div></div>
+    <div class="bar-row"><div class="bar-label">고장</div><div class="bar-track"><div class="bar" style="width:55%">36h · 14%</div></div></div>
+    <div class="bar-row"><div class="bar-label">품질 손실</div><div class="bar-track"><div class="bar" style="width:22%">14h · 5%</div></div></div>
+  </div>
+  <table>
+    <tr><th>순위</th><th>손실 항목</th><th>누적 비중</th><th>1차 대응 방향</th></tr>
+    <tr><td>1</td><td>물량 대기 65h</td><td>24%</td><td>디스패칭 규칙 개선, WIP 밸런싱</td></tr>
+    <tr><td>2</td><td>PM 58h</td><td>46%</td><td>PM 주기·병행작업 최적화</td></tr>
+    <tr><td>3</td><td>성능 저하 50h</td><td>65%</td><td>레시피 파라미터 점검, APC</td></tr>
+    <tr><td>4</td><td>셋업·전환 43h</td><td>81%</td><td>동일 레시피 묶음 처리</td></tr>
+    <tr><td>5</td><td>고장 36h</td><td>95%</td><td>예지보전(PdM) 검토</td></tr>
+    <tr><td>6</td><td>품질 손실 14h</td><td>100%</td><td>SPC·FDC 연계 강화</td></tr>
+  </table>
+  <div class="callout blue"><b class="tag">핵심</b>상위 4개 손실이 전체의 약 81%를 차지하는 전형적 파레토 구조다. 자원이 한정될 때는 상위 손실에 집중하며, 손실을 '시간'으로 환산하면 부서 간 우선순위 논쟁이 데이터 기반 논의로 바뀐다.</div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <h2 class="sec">5. 개선 방법론</h2>
+  <h3>5.1 TPM — 전사적 생산보전</h3>
+  <p>TPM(Total Productive Maintenance)은 설비효율 극대화를 목표로 하는 전사 활동 체계이며, OEE는 TPM의 핵심 성과지표다. 대표 활동: <b>자주보전</b>(오퍼레이터 일상 점검), <b>계획보전</b>(예방·예지보전 체계화), <b>개별개선</b>(6대 로스 테마 개선), <b>교육훈련</b>, <b>초기관리</b>(신규 장비 수직 램프업), <b>품질보전</b>(설비 조건-품질 연계).</p>
+  <div class="callout amber"><b class="tag">반도체 적용 포인트</b>클린룸 환경 특성상 '자주보전'의 범위를 명확히 하고, 파티클 리스크가 있는 작업은 전문 보전 영역으로 구분한다.</div>
+
+  <h3>5.2 보전 전략의 진화 — BM에서 PdM으로</h3>
+  <table>
+    <tr><th>단계</th><th>명칭</th><th>개념</th><th>한계·유의점</th></tr>
+    <tr><td>BM</td><td>사후보전 (Breakdown)</td><td>고장 나면 고친다</td><td>다운타임 큼, 2차 손상 위험</td></tr>
+    <tr><td>PM</td><td>예방보전 (Preventive)</td><td>주기 기반 정기 정비</td><td>과잉 정비·부품 낭비 가능</td></tr>
+    <tr><td>CBM</td><td>상태기반보전 (Condition-Based)</td><td>센서 상태를 보고 정비</td><td>임계값 설계가 관건</td></tr>
+    <tr><td>PdM</td><td>예지보전 (Predictive)</td><td>고장 시점을 예측해 선제 정비</td><td>데이터·모델 투자 필요</td></tr>
+  </table>
+  <ul>
+    <li>지표 관점: 보전 고도화는 MTBF를 늘리고(고장 예방), 계획 정지 시간은 최적화 대상 — 두 마리 토끼의 균형이 핵심.</li>
+    <li>적용 예: 진공 펌프의 진동·전류 트렌드로 잔여수명(RUL)을 예측해 물량이 적은 시점에 선제 교체.</li>
+    <li>모든 부품을 PdM으로 갈 필요는 없다 — 고장 영향도(병목 여부)와 예측 가능성으로 대상을 선별한다.</li>
+  </ul>
+
+  <h3>5.3 FDC · SPC · APC</h3>
+  <table>
+    <tr><th>체계</th><th>역할</th><th>효율 기여</th><th>적용 예</th></tr>
+    <tr><td>FDC</td><td>장비 센서 실시간 감시로 이상 감지·분류</td><td>고장 조기 발견 → MTTR 단축, 불량 랏 확산 차단</td><td>챔버 압력·RF 파워 이상 패턴 감지 시 자동 인터락</td></tr>
+    <tr><td>SPC</td><td>공정 결과의 통계적 관리 상태 감시</td><td>품질 손실(Q) 예방, 재작업 감소</td><td>CD·막두께 관리도 이탈 시 조치</td></tr>
+    <tr><td>APC / R2R</td><td>런 간 결과를 피드백해 레시피 자동 보정</td><td>보수적 마진 축소 → 성능(P) 개선</td><td>노광 오버레이 보정, CMP 시간 자동 조정</td></tr>
+  </table>
+  <p>FDC가 이상을 조기에 잡으면 비계획 정지(UD)가 짧아지고, APC가 산포를 줄이면 보수적 레시피 마진을 걷어내 P가 올라간다 — <b>품질 시스템은 곧 효율 시스템이다.</b></p>
+
+  <h3>5.4 병목 분석과 제약이론(TOC)</h3>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div class="t"><b>제약 식별</b> — 라인 산출을 제한하는 병목 장비/공정 찾기 (가동률·WIP 정체로 식별)</div></div>
+    <div class="step"><div class="n">2</div><div class="t"><b>제약 최대 활용</b> — 병목 장비의 OEE 극대화. 병목의 1시간 = 라인 전체의 1시간</div></div>
+    <div class="step"><div class="n">3</div><div class="t"><b>비제약 종속</b> — 비병목은 병목 페이스에 동기화 (과잉 생산 = WIP 증가일 뿐)</div></div>
+    <div class="step"><div class="n">4</div><div class="t"><b>제약 향상</b> — 그래도 부족하면 증설·성능 개선 투자</div></div>
+    <div class="step"><div class="n">5</div><div class="t"><b>반복</b> — 병목이 이동하면 1로 돌아가 반복</div></div>
+  </div>
+  <div class="callout amber"><b class="tag">함정</b>비병목 장비의 가동률 100% 달성은 목표가 아니다 — WIP와 Cycle Time만 늘린다. 효율 지표는 반드시 병목 여부와 함께 해석할 것.</div>
+
+  <h3>5.5 스케줄링·디스패칭 최적화</h3>
+  <ul>
+    <li><b>레시피 묶음 처리(Batching):</b> 동일 레시피 랏을 연속 배치해 전환·시즈닝 손실 최소화 — 단, 납기(Cycle Time)와의 트레이드오프 관리.</li>
+    <li><b>디스패칭 규칙 고도화:</b> 병목 장비 우선 공급, 핫랏 처리 규칙, 챔버별 최적 할당 — 규칙 기반에서 최적화 기반으로 진화.</li>
+    <li><b>PM 스케줄 동기화:</b> 물량 저점·라인 PM과 시점 동기화 — '언제 세우느냐'가 손실 크기를 좌우.</li>
+    <li><b>WIP 밸런싱:</b> 선행·후행 공정 간 WIP 흐름 제어로 병목 장비의 대기(Starvation) 방지.</li>
+  </ul>
+
+  <h3>5.6 AI/ML 기반 설비효율 개선</h3>
+  <table>
+    <tr><th>적용 영역</th><th>접근 방법</th><th>기대 효과</th><th>성공 조건</th></tr>
+    <tr><td>예지보전 (PdM)</td><td>센서 시계열 이상탐지, 잔여수명(RUL) 예측</td><td>비계획 정지 감소, PM 적시화</td><td>고장 이력 라벨링, 센서 데이터 품질</td></tr>
+    <tr><td>가상 계측 (VM)</td><td>장비 파라미터로 계측값 예측, 실계측 샘플링 축소</td><td>계측 대기 감소, Cycle Time 단축</td><td>모델 정합성의 지속 검증</td></tr>
+    <tr><td>지능형 스케줄링</td><td>강화학습·최적화 기반 디스패칭</td><td>대기 손실 감소, 병목 활용 극대화</td><td>MES 데이터 정합성, 시뮬레이션 검증</td></tr>
+    <tr><td>알람 지능화</td><td>알람 패턴 분석, 허위 경보 억제·원인 추천</td><td>MTTR 단축, 엔지니어 부하 경감</td><td>알람-조치 이력의 체계적 축적</td></tr>
+  </table>
+  <div class="callout amber"><b class="tag">원칙</b>AI는 데이터 인프라(E10 상태 자동판정, FDC, 이력 관리)가 갖춰진 다음의 이야기다 — '기반 없는 AI 프로젝트'가 가장 흔한 실패 유형이다.</div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <h2 class="sec">6. 실행 로드맵 및 요약</h2>
+  <h3>6.1 도입 5단계 로드맵</h3>
+  <table>
+    <tr><th>단계</th><th>명칭</th><th>주요 활동</th><th>단계별 성과지표(예)</th></tr>
+    <tr><td>1</td><td>지표 표준화</td><td>SEMI E10 상태 정의, OEE 산식 합의, 용어 통일</td><td>상태코드 표준 적용률</td></tr>
+    <tr><td>2</td><td>데이터 자동화</td><td>장비 상태 자동 판정, MES·장비 로그 연동, 수기 제거</td><td>자동판정 커버리지</td></tr>
+    <tr><td>3</td><td>가시화·분석</td><td>OEE 대시보드, 손실 트리·파레토, 병목 식별</td><td>대시보드 활용률</td></tr>
+    <tr><td>4</td><td>개선 실행</td><td>PM 최적화, 스케줄링 개선, FDC 고도화, 테마 개선</td><td>OEE 개선폭</td></tr>
+    <tr><td>5</td><td>지능화</td><td>예지보전, 가상계측, 지능형 스케줄링으로 확장</td><td>비계획 정지(UD) 감소율</td></tr>
+  </table>
+  <div class="callout blue"><b class="tag">핵심</b>1~2단계가 전체 성패의 절반이다. 지표 정의가 흔들리면 이후 모든 분석이 불신받는다. 생산·보전·생산기술·IT가 참여하는 협의체 운영이 실효성의 관건이다.</div>
+
+  <h3>6.2 KPI 대시보드 설계</h3>
+  <table>
+    <tr><th>계층</th><th>주기</th><th>핵심 지표</th><th>활용 목적</th></tr>
+    <tr><td>경영층 (Fab)</td><td>월간</td><td>Fab OEE 추이, 산출량, 병목 CAPA</td><td>투자·증설 의사결정</td></tr>
+    <tr><td>부서장 (공정군)</td><td>주간</td><td>공정군별 OEE, A·P·Q 분해, 손실 파레토</td><td>개선 테마 선정·자원 배분</td></tr>
+    <tr><td>엔지니어 (장비)</td><td>일간</td><td>장비별 상태 점유율, MTBF/MTTR, 미세정지·알람 순위</td><td>즉시 조치·근본원인 분석</td></tr>
+    <tr><td>교대조</td><td>실시간</td><td>장비 상태 현황판, 대기 랏, PM 임박 알림</td><td>운영 대응·에스컬레이션</td></tr>
+  </table>
+  <ul>
+    <li>모든 계층이 같은 원천 데이터·같은 산식을 공유할 것 (숫자 싸움 방지)</li>
+    <li>지표에는 반드시 목표선과 추세를 함께 표시할 것</li>
+    <li>'지표 → 손실 상세 → 원인 이력'으로 드릴다운되는 구조로 설계할 것</li>
+  </ul>
+
+  <h3>6.3 핵심 요약 (Key Takeaways)</h3>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div class="t">반도체는 장비 투자가 지배하는 산업 — 설비효율 개선은 '무증설 CAPA 확보'와 같다.</div></div>
+    <div class="step"><div class="n">2</div><div class="t">SEMI E10의 6-state 시간 분류가 모든 효율 지표의 출발점 — 측정 표준 없이 개선 없다.</div></div>
+    <div class="step"><div class="n">3</div><div class="t">Availability(가용률)와 Utilization(가동률)을 구분하라 — 개선 책임의 소재가 다르다.</div></div>
+    <div class="step"><div class="n">4</div><div class="t">OEE = A × P × Q (SEMI E79) — 곱셈 구조라서 부분 최적화의 착시를 걷어낸다.</div></div>
+    <div class="step"><div class="n">5</div><div class="t">손실은 시간으로 환산해 파레토로 정렬 — 상위 손실 집중이 원칙.</div></div>
+    <div class="step"><div class="n">6</div><div class="t">병목 장비의 1시간은 라인 전체의 1시간 — 효율 지표는 병목 여부와 함께 해석.</div></div>
+    <div class="step"><div class="n" style="background:var(--green)">7</div><div class="t">개선의 순서: 지표 표준화 → 데이터 자동화 → 가시화 → 개선 → 지능화(AI).</div></div>
+  </div>
+</section>
+
+</main>
+<footer>
+  반도체 설비효율분석 — 사내 교육용 강의자료 · 본 자료의 수치 예제는 교육 목적의 가상 데이터이며, 투자비·비중 등은 업계 통용 개략치입니다.<br>
+  실제 적용 시 자사 장비·공정 데이터로 재산정이 필요합니다.
+</footer>
+</body>
+</html>
